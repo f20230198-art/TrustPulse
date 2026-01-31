@@ -1,0 +1,294 @@
+[
+    {
+        "post_id": "SCAM001",
+        "text": "Got SMS from 'Mashreq Bank' asking me to verify my account via link 🤔 Is this legit?",
+        "timestamp": "2026-01-28T14:23:11Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "requests_verification",
+            "suspicious_url"
+        ],
+        "author": "User_Anonymous_101",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM002",
+        "text": "Is mashreqbank-verify.com legit? Email says I need to update my card details urgently",
+        "timestamp": "2026-01-28T15:45:33Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "suspicious_url",
+            "urgency_language"
+        ],
+        "author": "User_Anonymous_102",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM003",
+        "text": "Someone called claiming they're from Mashreq fraud dept, wanted my OTP. Hung up immediately!",
+        "timestamp": "2026-01-28T16:12:55Z",
+        "scam_indicators": [
+            "requests_otp",
+            "phone_call"
+        ],
+        "author": "User_Anonymous_103",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM004",
+        "text": "Received email from noreply@mashreq-security.ae asking for my PIN. Is this a scam?",
+        "timestamp": "2026-01-28T17:34:17Z",
+        "mentioned_url": "mashreq-security.ae",
+        "mentioned_email": "noreply@mashreq-security.ae",
+        "scam_indicators": [
+            "requests_pin",
+            "fake_email"
+        ],
+        "author": "User_Anonymous_104",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM005",
+        "text": "⚠️ Warning everyone: fake Mashreq website asking for CVV and card number! Don't fall for it",
+        "timestamp": "2026-01-28T18:56:39Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "requests_cvv",
+            "requests_card_number"
+        ],
+        "author": "User_Anonymous_105",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM006",
+        "text": "Got a text saying my Mashreq account will be suspended within 24 hours. Link looks sketchy",
+        "timestamp": "2026-01-29T09:18:01Z",
+        "scam_indicators": [
+            "urgency_language",
+            "threat_language",
+            "suspicious_link"
+        ],
+        "author": "User_Anonymous_106",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM007",
+        "text": "Scam alert! Email from mashreq-support@gmail.com asking for full card details. Obviously fake",
+        "timestamp": "2026-01-29T10:40:23Z",
+        "mentioned_email": "mashreq-support@gmail.com",
+        "scam_indicators": [
+            "fake_email",
+            "requests_card_details"
+        ],
+        "author": "User_Anonymous_107",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM008",
+        "text": "This mashreqbank-verify.com website is definitely fake. Almost entered my details before checking URL!",
+        "timestamp": "2026-01-29T12:02:45Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "suspicious_url",
+            "phishing_attempt"
+        ],
+        "author": "User_Anonymous_108",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM009",
+        "text": "Urgent message from 'Mashreq' asking for OTP within 24 hours or account blocked. This is a scam right?",
+        "timestamp": "2026-01-29T13:24:07Z",
+        "scam_indicators": [
+            "requests_otp",
+            "urgency_language",
+            "threat_language"
+        ],
+        "author": "User_Anonymous_109",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM010",
+        "text": "Just got phished by fake Mashreq site 😭 Lost money from my account. Please be careful everyone",
+        "timestamp": "2026-01-29T14:46:29Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "victim_report",
+            "financial_loss"
+        ],
+        "author": "User_Anonymous_110",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM011",
+        "text": "My mom almost fell for Mashreq phishing email. They asked for her card CVV and expiry date!",
+        "timestamp": "2026-01-29T16:08:51Z",
+        "scam_indicators": [
+            "requests_cvv",
+            "requests_card_details"
+        ],
+        "author": "User_Anonymous_111",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM012",
+        "text": "Fake Mashreq website mashreq-secure.ae is stealing customer data. Report it!",
+        "timestamp": "2026-01-29T17:31:13Z",
+        "mentioned_url": "mashreq-secure.ae",
+        "scam_indicators": [
+            "suspicious_url",
+            "data_theft_report"
+        ],
+        "author": "User_Anonymous_112",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM013",
+        "text": "Called by someone claiming Mashreq security, asking me to 'confirm' my online banking password. SCAM!",
+        "timestamp": "2026-01-29T18:53:35Z",
+        "scam_indicators": [
+            "phone_call",
+            "requests_password"
+        ],
+        "author": "User_Anonymous_113",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM014",
+        "text": "SMS from number +971-50-XXX claiming Mashreq account locked. Link goes to mashreqbank-verify.com 🚨",
+        "timestamp": "2026-01-30T08:15:57Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "mentioned_phone": "+971-50-XXX",
+        "scam_indicators": [
+            "suspicious_url",
+            "sms_phishing"
+        ],
+        "author": "User_Anonymous_114",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM015",
+        "text": "Beware: Mashreq impersonation emails going around. Official domain is mashreqbank.com ONLY",
+        "timestamp": "2026-01-30T09:38:19Z",
+        "scam_indicators": [
+            "community_warning",
+            "domain_clarification"
+        ],
+        "author": "User_Anonymous_115",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM016",
+        "text": "Received WhatsApp from 'Mashreq Customer Care' asking to verify account via link. Definitely phishing!",
+        "timestamp": "2026-01-30T11:00:41Z",
+        "scam_indicators": [
+            "whatsapp_scam",
+            "requests_verification"
+        ],
+        "author": "User_Anonymous_116",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM017",
+        "text": "Police warning: Fake Mashreq Bank calls circulating. Never share OTP over phone!",
+        "timestamp": "2026-01-30T12:23:03Z",
+        "scam_indicators": [
+            "official_warning",
+            "otp_scam"
+        ],
+        "author": "User_Anonymous_117",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM018",
+        "text": "Just reported mashreqbank-verify.com to authorities. Fourth fake Mashreq site this month!",
+        "timestamp": "2026-01-30T13:45:25Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "report_filed",
+            "suspicious_url"
+        ],
+        "author": "User_Anonymous_118",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM019",
+        "text": "Email claiming Mashreq prize winner 🎁 Wants card details to 'deposit winnings'. Classic scam!",
+        "timestamp": "2026-01-30T15:07:47Z",
+        "scam_indicators": [
+            "prize_scam",
+            "requests_card_details"
+        ],
+        "author": "User_Anonymous_119",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM020",
+        "text": "My elderly father received Mashreq call asking for OTP. Thankfully he called me first! Stay vigilant",
+        "timestamp": "2026-01-30T16:30:09Z",
+        "scam_indicators": [
+            "vishing",
+            "requests_otp",
+            "elderly_targeted"
+        ],
+        "author": "User_Anonymous_120",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM021",
+        "text": "Website mashreqbank-update.com is a SCAM. Do not enter any information there!",
+        "timestamp": "2026-01-30T17:52:31Z",
+        "mentioned_url": "mashreqbank-update.com",
+        "scam_indicators": [
+            "suspicious_url",
+            "community_warning"
+        ],
+        "author": "User_Anonymous_121",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM022",
+        "text": "Got another fake Mashreq email. Grammar errors everywhere. 'Your accout needs verifiy' 😂",
+        "timestamp": "2026-01-30T19:14:53Z",
+        "scam_indicators": [
+            "grammar_errors",
+            "phishing_email"
+        ],
+        "author": "User_Anonymous_122",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM023",
+        "text": "Three of my colleagues received same Mashreq phishing SMS today. Mass campaign happening!",
+        "timestamp": "2026-01-30T20:37:15Z",
+        "scam_indicators": [
+            "mass_campaign",
+            "sms_phishing"
+        ],
+        "author": "User_Anonymous_123",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM024",
+        "text": "Mashreq Bank please alert customers about mashreqbank-verify.com scam site. People are losing money!",
+        "timestamp": "2026-01-30T21:59:37Z",
+        "mentioned_url": "mashreqbank-verify.com",
+        "scam_indicators": [
+            "plea_to_bank",
+            "financial_loss_reports"
+        ],
+        "author": "User_Anonymous_124",
+        "platform": "Twitter"
+    },
+    {
+        "post_id": "SCAM025",
+        "text": "PSA: Real Mashreq will NEVER ask for CVV, OTP, or PIN via email/SMS/call. Stay safe everyone! 🛡️",
+        "timestamp": "2026-01-30T23:21:59Z",
+        "scam_indicators": [
+            "community_education",
+            "safety_reminder"
+        ],
+        "author": "User_Anonymous_125",
+        "platform": "Twitter"
+    }
+]
