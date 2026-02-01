@@ -269,6 +269,36 @@ def calculate_symptom_consistency(posts: List[Dict]) -> Dict:
         "total_posts": len(posts)
     }
 
+def get_detection_weights() -> Dict:
+    """
+    Get detection weights from database, environment, or defaults.
+    Allows per-bank customization of confidence scoring.
+    """
+    import os
+    
+    # Try to get from database first
+    try:
+        from database import get_detection_weights as db_get_weights
+        db_weights = db_get_weights()
+        if db_weights:
+            return db_weights
+    except ImportError:
+        pass
+    
+    # Try environment variables
+    temporal = float(os.environ.get("TRUSTPULSE_WEIGHT_TEMPORAL", 0.30))
+    geographic = float(os.environ.get("TRUSTPULSE_WEIGHT_GEOGRAPHIC", 0.25))
+    consistency = float(os.environ.get("TRUSTPULSE_WEIGHT_CONSISTENCY", 0.25))
+    volume = float(os.environ.get("TRUSTPULSE_WEIGHT_VOLUME", 0.20))
+    
+    return {
+        "temporal": temporal,
+        "geographic": geographic,
+        "consistency": consistency,
+        "volume": volume
+    }
+
+
 def calculate_confidence_score(
     temporal: Dict,
     geographic: Dict,
@@ -277,19 +307,22 @@ def calculate_confidence_score(
 ) -> Dict:
     """
     Calculate overall confidence score using weighted average
-    Weights: temporal (0.3), geographic (0.25), consistency (0.25), volume (0.2)
+    Weights are now configurable via database or environment variables
     
     IMPORTANT: Capped at 0.95 to reflect responsible AI uncertainty principle
     """
+    # Get configurable weights
+    weights = get_detection_weights()
+    
     # Volume score (normalize to 0-1)
     volume_score = min(1.0, volume / 30)  # 30+ posts = max score
     
-    # Weighted average
+    # Weighted average with configurable weights
     confidence = (
-        temporal.get("score", 0) * 0.30 +
-        geographic.get("score", 0) * 0.25 +
-        consistency.get("score", 0) * 0.25 +
-        volume_score * 0.20
+        temporal.get("score", 0) * weights["temporal"] +
+        geographic.get("score", 0) * weights["geographic"] +
+        consistency.get("score", 0) * weights["consistency"] +
+        volume_score * weights["volume"]
     )
     
     # Boost confidence if multiple strong signals
@@ -320,6 +353,7 @@ def calculate_confidence_score(
             "consistency": round(consistency.get("score", 0), 2),
             "volume": round(volume_score, 2)
         },
+        "weights_used": weights,
         "strong_signals": strong_signals,
         "visual_bar": format_confidence_bar(confidence)
     }

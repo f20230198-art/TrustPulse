@@ -97,7 +97,7 @@ Generate the responses now:
 def generate_ai_response(scam_alert: Dict) -> Optional[Dict]:
     """
     Generate AI-powered response using Gemini
-    Returns structured response package
+    Returns structured response package with improved parsing
     """
     model = get_model()
     
@@ -111,36 +111,164 @@ def generate_ai_response(scam_alert: Dict) -> Optional[Dict]:
     victim_count = scam_alert.get("damage_assessment", {}).get("current_victims", 0)
     red_flags = scam_alert.get("scam_details", {}).get("red_flags", [])
     
-    # Build prompt
-    prompt = RESPONSE_PROMPT_TEMPLATE.format(
-        scam_type=scam_type,
-        threat_level=threat_level,
-        suspicious_urls=", ".join(suspicious_urls) if suspicious_urls else "None detected",
-        victim_count=victim_count,
-        red_flags=", ".join(red_flags[:5]) if red_flags else "Various indicators"
-    )
+    # Enhanced prompt with structured output instructions
+    structured_prompt = f"""You are TrustPulse AI, helping Mashreq Bank respond to a detected scam.
+
+## Scam Details:
+- Type: {scam_type}
+- Threat Level: {threat_level}
+- Suspicious URLs: {", ".join(suspicious_urls) if suspicious_urls else "None detected"}
+- Current Victims: {victim_count}
+- Key Red Flags: {", ".join(red_flags[:5]) if red_flags else "Various indicators"}
+
+## Generate EXACTLY 3 responses in this format:
+
+=== SOCIAL MEDIA POST ===
+(Max 280 characters, include warning emoji, mention official website mashreqbank.com)
+
+=== CUSTOMER EMAIL ===
+Subject: [Write subject line here]
+[Write professional email body here with clear guidance]
+
+=== INTERNAL BRIEFING ===
+[Write internal staff briefing with talking points]
+
+## Important:
+- NEVER include actual malicious URLs
+- Always direct to official mashreqbank.com
+- Keep social post under 280 characters
+- Be specific about the {scam_type} threat
+"""
+
+    max_retries = 2
+    for attempt in range(max_retries):
+        try:
+            response = model.generate_content(structured_prompt)
+            generated_text = response.text
+            
+            # Parse the response with improved extraction
+            parsed = parse_gemini_response_v2(generated_text)
+            
+            # Validate we got meaningful content
+            if any(len(v.get("content", "")) > 50 for v in parsed.values()):
+                return {
+                    "generated_by": "Gemini AI",
+                    "model": "gemini-1.5-flash",
+                    "timestamp": datetime.now().isoformat(),
+                    "responses": parsed,
+                    "raw_response": generated_text,
+                    "prompt_used": structured_prompt[:500] + "...",
+                    "attempts": attempt + 1
+                }
+            
+            # Content too short, retry
+            print(f"⚠️ Gemini response too short, attempt {attempt + 1}/{max_retries}")
+            
+        except Exception as e:
+            import traceback
+            print(f"❌ Gemini generation failed (attempt {attempt + 1}): {e}")
+            if attempt == max_retries - 1:
+                print(f"Full error: {traceback.format_exc()}")
     
-    try:
-        response = model.generate_content(prompt)
-        generated_text = response.text
-        
-        # Parse the response into sections
-        parsed = parse_gemini_response(generated_text)
-        
-        return {
-            "generated_by": "Gemini AI",
-            "model": "gemini-1.5-flash",
-            "timestamp": datetime.now().isoformat(),
-            "responses": parsed,
-            "raw_response": generated_text,
-            "prompt_used": prompt[:500] + "..."  # Truncate for logging
+    return None
+
+
+def parse_gemini_response_v2(text: str) -> Dict:
+    """
+    Improved parser for Gemini response with multiple extraction strategies
+    """
+    result = {
+        "social_media": {
+            "title": "Social Media Post",
+            "content": "",
+            "extracted": False
+        },
+        "email": {
+            "title": "Customer Email",
+            "subject": "",
+            "content": "",
+            "extracted": False
+        },
+        "internal": {
+            "title": "Internal Briefing",
+            "content": "",
+            "extracted": False
         }
+    }
+    
+    # Strategy 1: Look for explicit section markers
+    sections = {
+        "social": ["=== SOCIAL", "### 1.", "SOCIAL MEDIA POST", "TWITTER", "1. SOCIAL"],
+        "email": ["=== CUSTOMER", "### 2.", "CUSTOMER EMAIL", "2. CUSTOMER", "EMAIL:"],
+        "internal": ["=== INTERNAL", "### 3.", "INTERNAL BRIEFING", "3. INTERNAL", "INTERNAL:"]
+    }
+    
+    lines = text.split("\n")
+    current_section = None
+    section_content = {"social": [], "email": [], "internal": []}
+    
+    for i, line in enumerate(lines):
+        line_upper = line.upper().strip()
         
-    except Exception as e:
-        import traceback
-        print(f"❌ Gemini generation failed: {e}")
-        print(f"Full error: {traceback.format_exc()}")
-        return None
+        # Check for section start
+        for section, markers in sections.items():
+            if any(marker in line_upper for marker in markers):
+                current_section = section
+                continue
+        
+        # Collect content for current section (until next section or end)
+        if current_section and line.strip():
+            # Stop if we hit another section marker
+            is_new_section = False
+            for markers in sections.values():
+                if any(marker in line_upper for marker in markers):
+                    is_new_section = True
+                    break
+            
+            if not is_new_section:
+                section_content[current_section].append(line)
+    
+    # Process social media
+    if section_content["social"]:
+        content = "\n".join(section_content["social"][:5]).strip()
+        # Remove markdown formatting
+        content = content.replace("**", "").replace("*", "")
+        # Ensure under 280 chars for display
+        result["social_media"]["content"] = content[:500] if content else ""
+        result["social_media"]["extracted"] = bool(content)
+    
+    # Process email
+    if section_content["email"]:
+        email_lines = section_content["email"]
+        for j, line in enumerate(email_lines):
+            if "subject:" in line.lower():
+                result["email"]["subject"] = line.split(":", 1)[-1].strip()
+                email_lines = email_lines[j+1:]
+                break
+        content = "\n".join(email_lines[:15]).strip()
+        result["email"]["content"] = content
+        result["email"]["extracted"] = bool(content)
+    
+    # Process internal
+    if section_content["internal"]:
+        content = "\n".join(section_content["internal"][:20]).strip()
+        result["internal"]["content"] = content
+        result["internal"]["extracted"] = bool(content)
+    
+    # Fallback: if nothing extracted, split text into thirds
+    if not any(v["extracted"] for v in result.values()):
+        paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+        if len(paragraphs) >= 3:
+            result["social_media"]["content"] = paragraphs[0][:280]
+            result["email"]["content"] = "\n\n".join(paragraphs[1:3])
+            result["internal"]["content"] = "\n\n".join(paragraphs[3:] if len(paragraphs) > 3 else paragraphs[-1:])
+        else:
+            # Last resort: use full text
+            result["social_media"]["content"] = text[:280]
+            result["email"]["content"] = text
+            result["internal"]["content"] = text
+    
+    return result
 
 
 def parse_gemini_response(text: str) -> Dict:

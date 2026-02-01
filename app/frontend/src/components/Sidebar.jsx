@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { useState } from 'react'
 
-function Sidebar({ alertCount = 0, onTriggerCrisis }) {
+function Sidebar({ alertCount = 0, onTriggerCrisis, onStartWalkthrough }) {
     const [collapsed, setCollapsed] = useState(false)
     const [clickCount, setClickCount] = useState(0)
     const [showHint, setShowHint] = useState(false)
@@ -77,6 +77,29 @@ function Sidebar({ alertCount = 0, onTriggerCrisis }) {
                     </div>
                 )}
             </div>
+
+            {/* Walkthrough Button - Golden */}
+            {!collapsed && (
+                <button
+                    className="walkthrough-btn-sidebar"
+                    onClick={onStartWalkthrough}
+                    aria-label="Start interactive walkthrough"
+                >
+                    <span className="btn-icon">🚀</span>
+                    <span>Start Walkthrough</span>
+                </button>
+            )}
+            {collapsed && (
+                <button
+                    className="walkthrough-btn-sidebar collapsed"
+                    onClick={onStartWalkthrough}
+                    aria-label="Start interactive walkthrough"
+                    title="Start Walkthrough"
+                    style={{ padding: '0.75rem', justifyContent: 'center' }}
+                >
+                    <span className="btn-icon">🚀</span>
+                </button>
+            )}
 
             {/* Navigation */}
             <nav className="sidebar-nav">

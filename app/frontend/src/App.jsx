@@ -7,6 +7,8 @@ import Sidebar from './components/Sidebar'
 import AlertDetail from './components/AlertDetail'
 import ResponseGenerator from './components/ResponseGenerator'
 import AIChatbot from './components/AIChatbot'
+import ErrorBoundary from './components/ErrorBoundary'
+import Walkthrough from './components/Walkthrough'
 
 // Pages
 import CommandCenter from './pages/CommandCenter'
@@ -32,6 +34,7 @@ function App() {
   const [crisisMode, setCrisisMode] = useState(false)
   const [chatbotOpen, setChatbotOpen] = useState(false)
   const [chatbotAlert, setChatbotAlert] = useState(null)
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false)
 
   // Secret crisis trigger from logo click
   const triggerCrisis = () => {
@@ -214,80 +217,102 @@ function App() {
   }
 
   return (
-    <Router>
-      <div className="app">
-        <Sidebar alertCount={pendingAlertsCount} onTriggerCrisis={triggerCrisis} />
-
-        <main className="main-content">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <CommandCenter
-                  data={dashboardData}
-                  alerts={alerts}
-                  onSimulate={runSimulation}
-                  onOpenAIChat={openAIChat}
-                />
-              }
-            />
-            <Route
-              path="/alerts"
-              element={
-                <AlertsHub
-                  alerts={alerts}
-                  onAlertClick={setSelectedAlert}
-                  onAction={takeAlertAction}
-                  onOpenAIChat={openAIChat}
-                />
-              }
-            />
-            <Route
-              path="/map"
-              element={<CrisisMap />}
-            />
-            <Route
-              path="/analytics"
-              element={<Analytics data={dashboardData} alerts={alerts} />}
-            />
-            <Route
-              path="/crisis"
-              element={<WarRoom alerts={alerts} />}
-            />
-            <Route
-              path="/reports"
-              element={<Reports data={dashboardData} alerts={alerts} />}
-            />
-          </Routes>
-        </main>
-
-        {/* Alert Detail Modal */}
-        {selectedAlert && (
-          <AlertDetail
-            alert={selectedAlert}
-            onClose={() => setSelectedAlert(null)}
-            onAction={takeAlertAction}
+    <ErrorBoundary>
+      <Router>
+        <div className="app">
+          <Sidebar
+            alertCount={pendingAlertsCount}
+            onTriggerCrisis={triggerCrisis}
+            onStartWalkthrough={() => setWalkthroughOpen(true)}
           />
-        )}
 
-        {/* Response Generator Modal */}
-        {selectedResponse && (
-          <ResponseGenerator
-            response={selectedResponse}
-            onClose={() => setSelectedResponse(null)}
-            onApprove={approveResponse}
+          <main className="main-content">
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <CommandCenter
+                    data={dashboardData}
+                    alerts={alerts}
+                    setAlerts={setAlerts}
+                    setCrisisMode={setCrisisMode}
+                    onSimulate={runSimulation}
+                    onOpenAIChat={openAIChat}
+                  />
+                }
+              />
+              <Route
+                path="/alerts"
+                element={
+                  <AlertsHub
+                    alerts={alerts}
+                    setAlerts={setAlerts}
+                    onAlertClick={setSelectedAlert}
+                    onAction={takeAlertAction}
+                    onOpenAIChat={openAIChat}
+                  />
+                }
+              />
+              <Route
+                path="/map"
+                element={<CrisisMap alerts={alerts} setAlerts={setAlerts} crisisMode={crisisMode} />}
+              />
+              <Route
+                path="/analytics"
+                element={<Analytics data={dashboardData} alerts={alerts} />}
+              />
+              <Route
+                path="/crisis"
+                element={<WarRoom alerts={alerts} />}
+              />
+              <Route
+                path="/reports"
+                element={<Reports data={dashboardData} alerts={alerts} />}
+              />
+            </Routes>
+          </main>
+
+          {/* Alert Detail Modal */}
+          {selectedAlert && (
+            <AlertDetail
+              alert={selectedAlert}
+              onClose={() => setSelectedAlert(null)}
+              onAction={takeAlertAction}
+            />
+          )}
+
+          {/* Response Generator Modal */}
+          {selectedResponse && (
+            <ResponseGenerator
+              response={selectedResponse}
+              onClose={() => setSelectedResponse(null)}
+              onApprove={approveResponse}
+            />
+          )}
+
+          {/* AI Chatbot Panel */}
+          <AIChatbot
+            isOpen={chatbotOpen}
+            onClose={() => setChatbotOpen(false)}
+            alert={chatbotAlert}
+            onApplySolution={handleSolutionApplied}
           />
-        )}
 
-        {/* AI Chatbot Panel */}
-        <AIChatbot
-          isOpen={chatbotOpen}
-          onClose={() => setChatbotOpen(false)}
-          alert={chatbotAlert}
-          onApplySolution={handleSolutionApplied}
-        />
-      </div>
-    </Router>
+          {/* Interactive Walkthrough */}
+          <Walkthrough
+            isOpen={walkthroughOpen}
+            onClose={() => setWalkthroughOpen(false)}
+            onOpenChatbot={() => {
+              // Open chatbot with first alert for demo
+              if (alerts.length > 0) {
+                setChatbotAlert(alerts[0])
+                setChatbotOpen(true)
+              }
+            }}
+          />
+        </div>
+      </Router>
+    </ErrorBoundary>
   )
 }
 

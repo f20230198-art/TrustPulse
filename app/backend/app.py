@@ -30,15 +30,22 @@ except ImportError:
     PERSISTENCE_ENABLED = False
     print("⚠️ Persistence layer not available - using in-memory only")
 
-# Import Gemini integration
+# Import OpenAI integration (replaces Gemini)
 try:
-    from gemini_integration import set_api_key, GEMINI_AVAILABLE, generate_ai_response
-    print("✅ Gemini integration loaded")
-except ImportError:
+    from openai_integration import set_api_key, OPENAI_AVAILABLE, generate_ai_response, generate_ai_solution
+    # Initialize with API key from environment variable
+    import os
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if api_key:
+        set_api_key(api_key)
+    AI_AVAILABLE = OPENAI_AVAILABLE
+    print("✅ OpenAI integration loaded")
+except ImportError as e:
     set_api_key = None
-    GEMINI_AVAILABLE = False
+    AI_AVAILABLE = False
     generate_ai_response = None
-    print("⚠️ Gemini integration not available")
+    generate_ai_solution = None
+    print(f"⚠️ OpenAI integration not available: {e}")
 
 app = Flask(__name__)
 CORS(app)

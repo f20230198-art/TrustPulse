@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 function WarRoom({ alerts }) {
     const [selectedTeamMember, setSelectedTeamMember] = useState(null)
@@ -26,6 +26,65 @@ function WarRoom({ alerts }) {
     const pendingAlerts = (alerts || []).filter(a => a.status === 'pending')
     const activeIncident = pendingAlerts[0]
     const [incidentResolved, setIncidentResolved] = useState(false)
+
+    // Generate dynamic timeline based on active incident
+    const dynamicTimeline = useMemo(() => {
+        if (!activeIncident) {
+            return [
+                { id: 1, time: 'Now', icon: '✨', description: 'No active incidents - System monitoring active', isActive: true }
+            ]
+        }
+
+        const now = new Date()
+        const formatTime = (offset) => {
+            const time = new Date(now.getTime() - offset * 60000)
+            return time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+
+        const issueType = activeIncident.issue_details?.type || activeIncident.scam_details?.type || 'Issue'
+        const location = activeIncident.issue_details?.location || 'Multiple locations'
+        const confidence = Math.round((activeIncident.confidence || 0.85) * 100)
+
+        const events = [
+            {
+                id: 1,
+                time: formatTime(10),
+                icon: '🔍',
+                description: `AI detected unusual ${issueType.toLowerCase()} pattern`,
+                isActive: false
+            },
+            {
+                id: 2,
+                time: formatTime(8),
+                icon: '🚨',
+                description: `Alert generated with ${confidence}% confidence`,
+                isActive: false
+            },
+            {
+                id: 3,
+                time: formatTime(5),
+                icon: '📍',
+                description: `Location identified: ${location}`,
+                isActive: false
+            },
+            {
+                id: 4,
+                time: formatTime(3),
+                icon: '👥',
+                description: 'War room activated, team notified',
+                isActive: false
+            },
+            {
+                id: 5,
+                time: 'Now',
+                icon: '⏳',
+                description: incidentResolved ? 'Incident resolved' : 'Response in progress',
+                isActive: true
+            }
+        ]
+
+        return events
+    }, [activeIncident, incidentResolved])
 
     const handleSendMessage = () => {
         if (!newMessage.trim()) return
@@ -200,46 +259,24 @@ function WarRoom({ alerts }) {
                 </div>
 
                 {/* Timeline Panel */}
-                <div className="panel timeline-panel">
+                <div className="panel timeline-panel" role="log" aria-label="Incident Timeline">
                     <div className="panel-header">
                         <h3>📅 Incident Timeline</h3>
                     </div>
                     <div className="timeline">
-                        <div className="timeline-item">
-                            <div className="timeline-time">10:30 AM</div>
-                            <div className="timeline-content">
-                                <span className="timeline-icon">🔍</span>
-                                <p>AI detected unusual activity pattern</p>
+                        {dynamicTimeline.map(event => (
+                            <div
+                                key={event.id}
+                                className={`timeline-item ${event.isActive ? 'active' : ''}`}
+                                role="listitem"
+                            >
+                                <div className="timeline-time">{event.time}</div>
+                                <div className="timeline-content">
+                                    <span className="timeline-icon" aria-hidden="true">{event.icon}</span>
+                                    <p>{event.description}</p>
+                                </div>
                             </div>
-                        </div>
-                        <div className="timeline-item">
-                            <div className="timeline-time">10:31 AM</div>
-                            <div className="timeline-content">
-                                <span className="timeline-icon">🚨</span>
-                                <p>Alert generated and escalated</p>
-                            </div>
-                        </div>
-                        <div className="timeline-item">
-                            <div className="timeline-time">10:32 AM</div>
-                            <div className="timeline-content">
-                                <span className="timeline-icon">👥</span>
-                                <p>War room activated</p>
-                            </div>
-                        </div>
-                        <div className="timeline-item">
-                            <div className="timeline-time">10:35 AM</div>
-                            <div className="timeline-content">
-                                <span className="timeline-icon">🛠️</span>
-                                <p>Tech team dispatched</p>
-                            </div>
-                        </div>
-                        <div className="timeline-item active">
-                            <div className="timeline-time">Now</div>
-                            <div className="timeline-content">
-                                <span className="timeline-icon">⏳</span>
-                                <p>Response in progress</p>
-                            </div>
-                        </div>
+                        ))}
                     </div>
                 </div>
             </div>

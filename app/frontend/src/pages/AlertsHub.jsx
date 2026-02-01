@@ -1,12 +1,61 @@
 import { useState, useMemo } from 'react'
 
-function AlertsHub({ alerts, onAlertClick, onAction, onOpenAIChat }) {
+function AlertsHub({ alerts, onAlertClick, onAction, onOpenAIChat, setAlerts }) {
     const [view, setView] = useState('table') // 'table', 'kanban'
     const [searchQuery, setSearchQuery] = useState('')
     const [filterType, setFilterType] = useState('all')
     const [filterSeverity, setFilterSeverity] = useState('all')
     const [filterStatus, setFilterStatus] = useState('active') // 'active' hides resolved
     const [sortBy, setSortBy] = useState('time')
+    const [notification, setNotification] = useState(null)
+
+    // Show notification popup
+    const showNotification = (message, type = 'success') => {
+        setNotification({ message, type })
+        setTimeout(() => setNotification(null), 3000)
+    }
+
+    // Handle Verify - shows verified status
+    const handleVerify = (e, alertId) => {
+        e.stopPropagation()
+        if (setAlerts) {
+            setAlerts(prev => prev.map(a =>
+                a.id === alertId ? { ...a, status: 'verified' } : a
+            ))
+        }
+        showNotification('✅ Alert verified and flagged for review', 'success')
+        onAction?.(alertId, 'verify')
+    }
+
+    // Handle Escalate - shows popup then removes after delay
+    const handleEscalate = (e, alertId) => {
+        e.stopPropagation()
+        showNotification('🚨 Crisis escalated to senior management!', 'warning')
+
+        // Remove from list after 2 seconds
+        setTimeout(() => {
+            if (setAlerts) {
+                setAlerts(prev => prev.map(a =>
+                    a.id === alertId ? { ...a, status: 'escalated' } : a
+                ))
+            }
+            showNotification('Crisis handled and resolved', 'success')
+        }, 2000)
+
+        onAction?.(alertId, 'escalate')
+    }
+
+    // Handle Dismiss - removes immediately
+    const handleDismiss = (e, alertId) => {
+        e.stopPropagation()
+        if (setAlerts) {
+            setAlerts(prev => prev.map(a =>
+                a.id === alertId ? { ...a, status: 'dismissed' } : a
+            ))
+        }
+        showNotification('Alert dismissed', 'info')
+        onAction?.(alertId, 'dismiss')
+    }
 
     const filteredAlerts = useMemo(() => {
         let result = [...(alerts || [])]
@@ -74,6 +123,13 @@ function AlertsHub({ alerts, onAlertClick, onAction, onOpenAIChat }) {
 
     return (
         <div className="page alerts-hub">
+            {/* Notification Popup */}
+            {notification && (
+                <div className={`alert-notification ${notification.type}`}>
+                    {notification.message}
+                </div>
+            )}
+
             {/* Page Header */}
             <div className="page-header">
                 <div className="page-title-section">
@@ -201,22 +257,23 @@ function AlertsHub({ alerts, onAlertClick, onAction, onOpenAIChat }) {
                                                     🤖 AI
                                                 </button>
                                                 <button
-                                                    className="action-btn small success"
-                                                    onClick={e => { e.stopPropagation(); onAction?.(alert.id, 'verify') }}
+                                                    className={`action-btn small ${alert.status === 'verified' ? 'verified' : 'success'}`}
+                                                    onClick={e => handleVerify(e, alert.id)}
                                                     title="Verify"
+                                                    disabled={alert.status === 'verified'}
                                                 >
-                                                    ✓
+                                                    {alert.status === 'verified' ? '✓ Verified' : '✓'}
                                                 </button>
                                                 <button
                                                     className="action-btn small warning"
-                                                    onClick={e => { e.stopPropagation(); onAction?.(alert.id, 'escalate') }}
+                                                    onClick={e => handleEscalate(e, alert.id)}
                                                     title="Escalate"
                                                 >
                                                     🚨
                                                 </button>
                                                 <button
                                                     className="action-btn small secondary"
-                                                    onClick={e => { e.stopPropagation(); onAction?.(alert.id, 'dismiss') }}
+                                                    onClick={e => handleDismiss(e, alert.id)}
                                                     title="Dismiss"
                                                 >
                                                     ×
@@ -248,59 +305,96 @@ function AlertsHub({ alerts, onAlertClick, onAction, onOpenAIChat }) {
                                 >
                                     <div className="kanban-card-header">
                                         <span className={`severity-dot ${getSeverityLevel(alert.confidence)}`}></span>
-                                        <span className="card-type">{alert.type === 'SCAM_ALERT' ? '🛡️' : '⚠️'}</span>
+                                        <span className="kanban-type">
+                                            {alert.type === 'SCAM_ALERT' ? '🛡️' : '⚠️'}
+                                        </span>
                                     </div>
-                                    <h4>{alert.issue_details?.type || alert.scam_details?.type || 'Alert'}</h4>
-                                    <p>{alert.issue_details?.location || alert.alert_type_label || ''}</p>
-                                    <div className="kanban-card-footer">
-                                        <span className="confidence">{Math.round(alert.confidence * 100)}%</span>
+                                    <p className="kanban-issue">
+                                        {alert.issue_details?.type || alert.scam_details?.type || 'Unknown Issue'}
+                                    </p>
+                                    <div className="kanban-meta">
+                                        <span>{Math.round((alert.confidence || 0) * 100)}%</span>
+                                    </div>
+                                    <div className="kanban-actions">
+                                        <button
+                                            className="action-btn mini success"
+                                            onClick={e => handleVerify(e, alert.id)}
+                                        >✓</button>
+                                        <button
+                                            className="action-btn mini warning"
+                                            onClick={e => handleEscalate(e, alert.id)}
+                                        >🚨</button>
+                                        <button
+                                            className="action-btn mini secondary"
+                                            onClick={e => handleDismiss(e, alert.id)}
+                                        >×</button>
                                     </div>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    <div className="kanban-column in-progress">
+                    <div className="kanban-column verified">
                         <div className="kanban-header">
-                            <h3>🔄 In Progress</h3>
+                            <h3>✅ Verified</h3>
                             <span className="column-count">{alertsByStatus.verified.length}</span>
                         </div>
                         <div className="kanban-cards">
                             {alertsByStatus.verified.map(alert => (
-                                <div key={alert.id} className="kanban-card" onClick={() => onAlertClick?.(alert)}>
+                                <div
+                                    key={alert.id}
+                                    className="kanban-card verified"
+                                    onClick={() => onAlertClick?.(alert)}
+                                >
                                     <div className="kanban-card-header">
                                         <span className={`severity-dot ${getSeverityLevel(alert.confidence)}`}></span>
-                                        <span className="card-type">{alert.type === 'SCAM_ALERT' ? '🛡️' : '⚠️'}</span>
+                                        <span className="kanban-type">
+                                            {alert.type === 'SCAM_ALERT' ? '🛡️' : '⚠️'}
+                                        </span>
                                     </div>
-                                    <h4>{alert.issue_details?.type || alert.scam_details?.type || 'Alert'}</h4>
-                                    <div className="kanban-card-footer">
-                                        <span className="confidence">{Math.round(alert.confidence * 100)}%</span>
+                                    <p className="kanban-issue">
+                                        {alert.issue_details?.type || alert.scam_details?.type || 'Unknown Issue'}
+                                    </p>
+                                    <div className="kanban-meta">
+                                        <span>{Math.round((alert.confidence || 0) * 100)}%</span>
+                                    </div>
+                                    <div className="kanban-actions">
+                                        <button
+                                            className="action-btn mini warning"
+                                            onClick={e => handleEscalate(e, alert.id)}
+                                        >🚨 Escalate</button>
                                     </div>
                                 </div>
                             ))}
-                            {alertsByStatus.verified.length === 0 && (
-                                <div className="empty-column">No alerts in progress</div>
-                            )}
                         </div>
                     </div>
 
                     <div className="kanban-column resolved">
                         <div className="kanban-header">
-                            <h3>✅ Resolved</h3>
+                            <h3>🎉 Resolved</h3>
                             <span className="column-count">{alertsByStatus.resolved.length}</span>
                         </div>
                         <div className="kanban-cards">
                             {alertsByStatus.resolved.map(alert => (
-                                <div key={alert.id} className="kanban-card resolved" onClick={() => onAlertClick?.(alert)}>
+                                <div
+                                    key={alert.id}
+                                    className="kanban-card resolved"
+                                    onClick={() => onAlertClick?.(alert)}
+                                >
                                     <div className="kanban-card-header">
-                                        <span className="card-status">{alert.status}</span>
+                                        <span className="status-icon">✓</span>
+                                        <span className="kanban-type">
+                                            {alert.type === 'SCAM_ALERT' ? '🛡️' : '⚠️'}
+                                        </span>
                                     </div>
-                                    <h4>{alert.issue_details?.type || alert.scam_details?.type || 'Alert'}</h4>
+                                    <p className="kanban-issue">
+                                        {alert.issue_details?.type || alert.scam_details?.type || 'Unknown Issue'}
+                                    </p>
+                                    <div className="resolved-badge">
+                                        {alert.status === 'escalated' ? 'Escalated & Resolved' : 'Dismissed'}
+                                    </div>
                                 </div>
                             ))}
-                            {alertsByStatus.resolved.length === 0 && (
-                                <div className="empty-column">No resolved alerts</div>
-                            )}
                         </div>
                     </div>
                 </div>

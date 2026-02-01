@@ -185,27 +185,48 @@ function AIChatbot({ isOpen, onClose, alert, onApplySolution }) {
     if (!isOpen) return null
 
     return (
-        <div className="ai-chatbot-overlay" onClick={onClose}>
-            <div className="ai-chatbot-panel" onClick={e => e.stopPropagation()}>
+        <div
+            className="ai-chatbot-overlay"
+            onClick={onClose}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chatbot-title"
+        >
+            <div
+                className="ai-chatbot-panel"
+                onClick={e => e.stopPropagation()}
+                role="document"
+            >
                 {/* Header */}
                 <div className="chatbot-header">
                     <div className="chatbot-title">
-                        <span className="chatbot-icon">🤖</span>
+                        <span className="chatbot-icon" aria-hidden="true">🤖</span>
                         <div>
-                            <h3>AI Crisis Assistant</h3>
-                            <span className="chatbot-status">
-                                <span className="status-dot"></span>
+                            <h3 id="chatbot-title">AI Crisis Assistant</h3>
+                            <span className="chatbot-status" aria-live="polite">
+                                <span className="status-dot" aria-hidden="true"></span>
                                 {isTyping ? 'Analyzing...' : 'Online'}
                             </span>
                         </div>
                     </div>
-                    <button className="close-btn" onClick={onClose}>×</button>
+                    <button
+                        className="close-btn"
+                        onClick={onClose}
+                        aria-label="Close AI Assistant"
+                    >
+                        ×
+                    </button>
                 </div>
 
                 {/* Chat Messages */}
-                <div className="chatbot-messages">
+                <div
+                    className="chatbot-messages"
+                    role="log"
+                    aria-live="polite"
+                    aria-label="Chat messages"
+                >
                     {messages.map(msg => (
-                        <div key={msg.id} className={`chat-message ${msg.type}`}>
+                        <div key={msg.id} className={`chat-message ${msg.type}`} role="article">
                             {msg.type === 'ai' && <span className="msg-avatar">🤖</span>}
                             {msg.type === 'user' && <span className="msg-avatar">👤</span>}
                             {msg.type === 'system' && <span className="msg-avatar">⚡</span>}

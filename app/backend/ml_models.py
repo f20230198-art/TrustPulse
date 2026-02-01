@@ -9,7 +9,12 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 import numpy as np
 import re
+import os
+import joblib
 from typing import Dict, List, Tuple
+
+# Model persistence path
+MODEL_PATH = os.environ.get("TRUSTPULSE_MODEL_PATH", "crisis_classifier.joblib")
 
 # ==================== SENTIMENT ANALYSIS ====================
 
@@ -251,6 +256,40 @@ CRISIS_TRAINING_DATA = [
     ("banking made simple", "normal"),
     ("always reliable service", "normal"),
     ("no complaints at all", "normal"),
+    
+    # ============ ARABIC KEYWORDS (Transliterated + Arabic Script) ============
+    # ATM Issues in Arabic
+    ("الصراف الآلي لا يعمل", "crisis"),  # ATM not working
+    ("صراف آلي معطل", "crisis"),  # ATM broken
+    ("الماكينة لا تصرف", "crisis"),  # Machine not dispensing
+    ("بطاقتي عالقة", "crisis"),  # My card is stuck
+    ("مشكلة في السحب", "crisis"),  # Withdrawal problem
+    ("ATM mashreq kharbaan", "crisis"),  # ATM is broken (transliterated)
+    ("ma yeshteghel el ATM", "crisis"),  # ATM not working (transliterated)
+    
+    # Payment Issues in Arabic
+    ("الدفع فشل", "crisis"),  # Payment failed
+    ("التحويل لم يتم", "crisis"),  # Transfer not completed
+    ("البطاقة مرفوضة", "crisis"),  # Card declined
+    ("لا أستطيع الدفع", "crisis"),  # I can't pay
+    ("mafi floos", "crisis"),  # No money (transliterated)
+    ("el transaction ma raah", "crisis"),  # Transaction didn't go (transliterated)
+    
+    # Scam indicators in Arabic
+    ("رسالة احتيال", "scam"),  # Scam message
+    ("نصب واحتيال", "scam"),  # Fraud and scam
+    ("رابط مشبوه", "scam"),  # Suspicious link
+    ("طلب رمز OTP", "scam"),  # OTP code request
+    ("حساب موقوف", "scam"),  # Account suspended
+    ("اتصال وهمي", "scam"),  # Fake call
+    ("nassab etasal", "scam"),  # Scammer called (transliterated)
+    ("link ghalat", "scam"),  # Wrong link (transliterated)
+    
+    # Positive in Arabic
+    ("خدمة ممتازة", "normal"),  # Excellent service
+    ("بنك رائع", "normal"),  # Great bank
+    ("شكراً مشرق", "normal"),  # Thank you Mashreq
+    ("تطبيق سهل", "normal"),  # Easy app
 ]
 
 class CrisisClassifier:
@@ -267,8 +306,9 @@ class CrisisClassifier:
             ('clf', MultinomialNB(alpha=0.1))
         ])
         self._is_trained = False
+        self._model_path = MODEL_PATH
     
-    def train(self, training_data: List[Tuple[str, str]] = None):
+    def train(self, training_data: List[Tuple[str, str]] = None, save_model: bool = True):
         """Train the classifier on labeled data"""
         if training_data is None:
             training_data = CRISIS_TRAINING_DATA
@@ -279,7 +319,41 @@ class CrisisClassifier:
         self.pipeline.fit(texts, labels)
         self._is_trained = True
         
-        return {"status": "trained", "samples": len(texts)}
+        # Save model to disk for persistence
+        if save_model:
+            self.save()
+        
+        return {"status": "trained", "samples": len(texts), "saved": save_model}
+    
+    def save(self, path: str = None) -> bool:
+        """Save trained model to disk"""
+        try:
+            save_path = path or self._model_path
+            joblib.dump({
+                'pipeline': self.pipeline,
+                'is_trained': self._is_trained
+            }, save_path)
+            print(f"✅ Model saved to {save_path}")
+            return True
+        except Exception as e:
+            print(f"❌ Failed to save model: {e}")
+            return False
+    
+    @classmethod
+    def load(cls, path: str = None) -> 'CrisisClassifier':
+        """Load trained model from disk"""
+        load_path = path or MODEL_PATH
+        try:
+            if os.path.exists(load_path):
+                data = joblib.load(load_path)
+                instance = cls()
+                instance.pipeline = data['pipeline']
+                instance._is_trained = data['is_trained']
+                print(f"✅ Model loaded from {load_path}")
+                return instance
+        except Exception as e:
+            print(f"⚠️ Could not load model from {load_path}: {e}")
+        return None
     
     def predict(self, text: str) -> Dict:
         """Classify a single text"""
@@ -316,9 +390,25 @@ def get_classifier() -> CrisisClassifier:
     """Get or create the global classifier instance"""
     global _classifier
     if _classifier is None:
-        _classifier = CrisisClassifier()
-        _classifier.train()
+        # Try to load from saved model first
+        _classifier = CrisisClassifier.load()
+        if _classifier is None:
+            # No saved model, train a new one
+            _classifier = CrisisClassifier()
+            _classifier.train()
     return _classifier
+
+
+def retrain_classifier(additional_data: List[Tuple[str, str]] = None) -> Dict:
+    """Retrain the classifier with optional additional data"""
+    global _classifier
+    training_data = CRISIS_TRAINING_DATA.copy()
+    if additional_data:
+        training_data.extend(additional_data)
+    
+    _classifier = CrisisClassifier()
+    result = _classifier.train(training_data)
+    return result
 
 
 def classify_text(text: str) -> Dict:
